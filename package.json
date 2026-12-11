@@ -1,6 +1,6 @@
 {
   "name": "ordertable-eztable-quickselect",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "EZTABLE 線上訂位系統 Tampermonkey 快速選位與長間隔空位聲音提醒助手（人數／複選或不限日期／方案備援／用餐時段／貼近人類操作）",
   "type": "module",
   "scripts": {

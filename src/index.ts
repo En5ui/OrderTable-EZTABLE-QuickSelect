@@ -22,7 +22,7 @@ import {
 } from './ui';
 import type { DebugApi } from './types';
 
-const VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0';
+const VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.1.0';
 
 export interface BootstrapHandle {
   ui: QuickSelectUIController;

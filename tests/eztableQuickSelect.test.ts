@@ -323,11 +323,11 @@ describe('Gentle long-interval monitor guardrails', () => {
     window.sessionStorage.clear();
   });
 
-  it('strictly enforces >= 2 minutes interval and adds 0-35% jitter', () => {
+  it('strictly enforces >= 15 seconds floor and adds 0-25% jitter', () => {
     expect(computeNextGentleDelayMs(0, () => 0)).toBeGreaterThanOrEqual(MIN_MONITOR_INTERVAL_MS);
-    expect(computeNextGentleDelayMs(1, () => 0)).toBe(120_000);
-    expect(computeNextGentleDelayMs(3, () => 0)).toBe(180_000);
-    expect(computeNextGentleDelayMs(3, () => 1)).toBe(Math.round(180_000 * 1.35));
+    expect(computeNextGentleDelayMs(5, () => 0)).toBe(15_000);
+    expect(computeNextGentleDelayMs(30, () => 0)).toBe(30_000);
+    expect(computeNextGentleDelayMs(60, () => 1)).toBe(Math.round(60_000 * 1.25));
   });
 
   it('stops and alerts immediately once an EZTABLE open slot is found', async () => {
