@@ -1,0 +1,162 @@
+export type DateSelectionMode = 'specific' | 'any_available';
+
+export interface EztableQuickSelectSettings {
+  /** 用餐總人數（EZTABLE 主要人數欄位，例：2） */
+  people: number;
+  /** 可選：若特定餐廳另有小孩欄位時使用（預設 0） */
+  kids: number;
+  /** 選填：若停留在 EZTABLE 品牌頻道頁（/channel/*），可填寫偏好分店關鍵字（例：信義店）自動進入該分店頁 */
+  preferredBranch: string;
+  /** 日期選擇模式：specific（依複選日期優先順序）或 any_available（只要有位置的日期都可以） */
+  dateMode: DateSelectionMode;
+  /** 複選目標日期清單（依優先順序，例：["2027-02-06", "2027-02-07"]；亦支援 "2月6日"） */
+  targetDates: string[];
+  /** 向下相容欄位：等同於 targetDates[0] */
+  targetDate: string;
+  /** 在 specific 模式下，若所有指定日期皆無空位，是否自動備援改選第一個有空位的日期 */
+  fallbackToAnyAvailableDate: boolean;
+  /** 單次點擊最多試探幾個候選日期（避免連續翻點過多天） */
+  maxDateProbes: number;
+  /** EZTABLE 預訂方案／餐期方案／座位偏好順序（留空則略過直接選時段；前項客滿或售完自動備援下一個） */
+  planPreferences: string[];
+  /** 偏好用餐時段或餐期清單（例：["午餐", "11:30", "14:30", "17:30"]）；未命中時可自動選第一個可訂時段 */
+  preferredTimes: string[];
+  /** 未指定時段或指定時段已滿時，是否自動選取第一個可訂時段（預設開啟） */
+  autoSelectFirstAvailableTime: boolean;
+  /** 是否啟用貼近人類的自然操作間隔與逐字輸入節奏 */
+  humanPace: boolean;
+  /** 點擊或選取前是否顯示藍色外框可視化提示 */
+  highlightTarget: boolean;
+  /** 跨月翻頁最大步數上限（防止異常頁面無窮翻月） */
+  maxMonthSteps: number;
+  /** 長間隔空位監測基準分鐘數（最低強制 2 分鐘，實際會加上 0–35% 隨機抖動） */
+  monitorIntervalMinutes: number;
+  /** 監測找到空位時是否播放提醒音效 */
+  monitorSoundEnabled: boolean;
+  /** 監測找到空位時是否發送桌面通知 */
+  monitorNotifyEnabled: boolean;
+  /** 單次啟動長間隔監測最多檢查次數上限 */
+  monitorMaxChecks: number;
+}
+
+export interface SafetyBlockerResult {
+  blocked: boolean;
+  category?: 'captcha' | 'otp' | 'payment' | 'rate_limit';
+  reason?: string;
+  element?: Element | null;
+}
+
+export type StepStatus = 'success' | 'fallback' | 'skipped' | 'not_found' | 'blocked';
+
+export interface StepResult {
+  step: 'safety' | 'branch' | 'people' | 'kids' | 'date' | 'plan' | 'time';
+  status: StepStatus;
+  detail: string;
+  matchedText?: string;
+}
+
+export interface QuickSelectRunSummary {
+  ok: boolean;
+  blocked: boolean;
+  blockerReason?: string;
+  steps: StepResult[];
+  headline: string;
+}
+
+export interface EztableSelectorConfig {
+  /** 既有「一鍵填表 (Alt+Q)」浮動列／按鈕偵測規則 */
+  quickFillAnchors: {
+    tmRootId: string;
+    chromeFabId: string;
+    buttonTextKeywords: string[];
+  };
+  /** 頻道頁分店連結選擇器 */
+  branchLinkSelectors: string[];
+  /** 用餐人數選擇器（原生 select 或自訂觸發按鈕） */
+  peopleSelectors: string[];
+  /** 小孩人數選擇器（若特定餐廳提供獨立欄位） */
+  kidSelectors: string[];
+  /** 日期選擇器觸發按鈕 */
+  datePickerTriggers: string[];
+  /** 日曆容器 */
+  calendarContainers: string[];
+  /** 日曆目前月份標題 */
+  calendarMonthHeaders: string[];
+  /** 日曆下個月按鈕 */
+  calendarNextMonthButtons: string[];
+  /** 日曆上個月按鈕 */
+  calendarPrevMonthButtons: string[];
+  /** 日曆日期儲存格（或頁面上水平日期列按鈕） */
+  calendarDayCells: string[];
+  /** EZTABLE 預訂方案／座位／餐期區塊選項 */
+  planOptionSelectors: string[];
+  /** 時段按鈕／卡片選擇器 */
+  timeSlotSelectors: string[];
+  /** 代表不可選／客滿／售罄的文字關鍵字 */
+  unavailableKeywords: string[];
+}
+
+export interface ParsedTargetDate {
+  raw: string;
+  year: number | null;
+  month: number;
+  day: number;
+  isoDate: string | null;
+  labelPatterns: string[];
+}
+
+export interface DebugApi {
+  version: string;
+  platform: 'eztable';
+  getSettings: () => EztableQuickSelectSettings;
+  saveSettings: (partial: Partial<EztableQuickSelectSettings>) => EztableQuickSelectSettings;
+  getSelectors: () => EztableSelectorConfig;
+  detectSafetyBlocker: () => SafetyBlockerResult;
+  findAnchor: () => {
+    mode: 'tm_root' | 'floating_anchor' | 'standalone';
+    anchorElement: HTMLElement | null;
+  };
+  inspectElements: () => {
+    isChannelPage: boolean;
+    peopleControl: HTMLElement | null;
+    kidControl: HTMLElement | null;
+    dateTrigger: HTMLElement | null;
+    calendarVisible: boolean;
+    planCandidates: Array<{ text: string; available: boolean; element: HTMLElement }>;
+    timeSlotCandidates: Array<{
+      time: string;
+      text: string;
+      available: boolean;
+      reason?: string;
+      element: HTMLElement;
+    }>;
+  };
+  humanActions: {
+    humanClick: (el: HTMLElement) => Promise<void>;
+    humanType: (el: HTMLInputElement | HTMLTextAreaElement, value: string) => Promise<void>;
+    humanSelect: (
+      el: HTMLSelectElement,
+      matcher: (opt: HTMLOptionElement) => boolean
+    ) => Promise<{ selected: boolean; label?: string; value?: string }>;
+  };
+  runQuickSelect: () => Promise<QuickSelectRunSummary>;
+}
+
+declare global {
+  const __APP_VERSION__: string | undefined;
+
+  function GM_getValue<T = unknown>(key: string, defaultValue?: T): T;
+  function GM_setValue(key: string, value: unknown): void;
+  function GM_registerMenuCommand(name: string, callback: () => void): void;
+  function GM_notification(details: {
+    title?: string;
+    text: string;
+    silent?: boolean;
+    timeout?: number;
+    onclick?: () => void;
+  }): void;
+
+  interface Window {
+    __EZTABLE_QUICK_SELECT__?: DebugApi;
+  }
+}

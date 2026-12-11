@@ -1,0 +1,29 @@
+{
+  "name": "ordertable-eztable-quickselect",
+  "version": "1.0.0",
+  "description": "EZTABLE 線上訂位系統 Tampermonkey 快速選位與長間隔空位聲音提醒助手（人數／複選或不限日期／方案備援／用餐時段／貼近人類操作）",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "tampermonkey",
+    "userscript",
+    "eztable",
+    "booking",
+    "ordertable",
+    "typescript"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.24.2",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
